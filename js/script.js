@@ -122,5 +122,3 @@ if (heroSlider) {
     showSlide(0);
     startSlider();
 }
-
-const ciTest = ;
