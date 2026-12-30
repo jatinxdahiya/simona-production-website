@@ -56,11 +56,11 @@ jobs:
             --recurse
 
        - name: Generate CI execution summary
-        if: always()
-        run: |
-          echo "## Website CI Validation Report" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Validation | Result |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| HTML validation | ${{ steps.html_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Internal links and assets | ${{ steps.link_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
+         if: always()
+         run: |
+           echo "## Website CI Validation Report" >> $GITHUB_STEP_SUMMARY
+           echo "" >> $GITHUB_STEP_SUMMARY
+           echo "| Validation | Result |" >> $GITHUB_STEP_SUMMARY
+           echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+           echo "| HTML validation | ${{ steps.html_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
+           echo "| Internal links and assets | ${{ steps.link_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
