@@ -35,3 +35,19 @@ jobs:
 
       - name: Validate HTML
         run: npx --yes htmlhint@1.1.4 --config .htmlhintrc "*.html"
+
+      - name: Start local website server
+        run: |
+          npx --yes http-server@14.1.1 . -p 8080 > /tmp/server.log 2>&1 &
+          npx --yes wait-on@8.0.3 http://127.0.0.1:8080
+
+      - name: Check internal links and assets
+        run: |
+          npx --yes linkinator@6.1.4 \
+            http://127.0.0.1:8080 \
+            http://127.0.0.1:8080/about.html \
+            http://127.0.0.1:8080/contact.html \
+            http://127.0.0.1:8080/bhakti.html \
+            http://127.0.0.1:8080/videos.html \
+            --skip '^(?!http://127\.0\.0\.1:8080)' \
+            --recurse
