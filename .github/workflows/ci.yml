@@ -31,9 +31,11 @@ jobs:
           test -f js/script.js
 
       - name: Validate JavaScript syntax
+        id: syntax_validation
         run: node --check js/script.js
 
       - name: Validate HTML
+        id: html_validation
         run: npx --yes htmlhint@1.1.4 --config .htmlhintrc "*.html"
 
       - name: Start local website server
@@ -42,6 +44,7 @@ jobs:
           npx --yes wait-on@8.0.3 http://127.0.0.1:8080
 
       - name: Check internal links and assets
+        id: link_validation
         run: |
           npx --yes linkinator@6.1.4 \
             http://127.0.0.1:8080 \
@@ -51,3 +54,13 @@ jobs:
             http://127.0.0.1:8080/videos.html \
             --skip '^(?!http://127\.0\.0\.1:8080)' \
             --recurse
+
+       - name: Generate CI execution summary
+        if: always()
+        run: |
+          echo "## Website CI Validation Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Validation | Result |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| HTML validation | ${{ steps.html_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Internal links and assets | ${{ steps.link_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
