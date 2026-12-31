@@ -64,3 +64,27 @@ jobs:
           echo "|---|---|" >> $GITHUB_STEP_SUMMARY
           echo "| HTML validation | ${{ steps.html_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Internal links and assets | ${{ steps.link_validation.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Docker image build | ${{ steps.docker_build.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Container startup | ${{ steps.docker_start.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Container smoke tests | ${{ steps.docker_smoke.outcome }} |" >> $GITHUB_STEP_SUMMARY
+
+      - name: Build Docker image
+        id: docker_build
+        run: docker build -t simona-website:${{ github.sha }} .
+
+      - name: Start Docker container
+        id: docker_start
+        run: docker run -d --name simona-ci -p 8081:80 simona-website:${{ github.sha }}
+
+      - name: Smoke test Docker container
+        id: docker_smoke
+        run: |
+          set -e
+          for page in index.html about.html contact.html videos.html bhakti.html; do
+            curl --fail --silent --show-error "http://localhost:8081/$page" > /dev/null
+            echo "$page passed"
+          done
+
+      - name: Stop Docker container
+        if: always()
+        run: docker rm -f simona-ci || true
