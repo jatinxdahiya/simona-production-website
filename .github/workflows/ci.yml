@@ -68,31 +68,32 @@ jobs:
         run: |
           set -e
           for page in index.html about.html contact.html videos.html bhakti.html; do
-            curl --fail --retry 5 --retry-connrefused --silent --show-error "http://127.0.0.1:8081/$page" > /dev/null
+            echo "Testing $page"
+            curl --fail --noproxy '*' --retry 5 --retry-all-errors --retry-delay 1 --silent --show-error "http://127.0.0.1:8081/$page" > /dev/null
             echo "$page passed"
           done
-
-      - name: Stop Docker container
-        if: always()
-        run: docker rm -f simona-ci || true
 
       - name: Diagnose Docker failure
         if: failure() && steps.docker_start.outcome == 'success'
         run: |
           echo "=== Container status ==="
-          docker ps -a --filter name=simona-ci
+          docker ps -a --filter name=simona-ci || true
 
           echo "=== Port mapping ==="
-          docker port simona-ci
+          docker port simona-ci || true
 
           echo "=== Container logs ==="
-          docker logs simona-ci
+          docker logs simona-ci || true
 
           echo "=== Internal HTTP test ==="
           docker exec simona-ci wget -S -O /dev/null http://127.0.0.1/index.html || true
 
           echo "=== External HTTP test ==="
           curl -v --noproxy '*' http://127.0.0.1:8081/index.html || true
+
+      - name: Stop Docker container
+        if: always()
+        run: docker rm -f simona-ci || true
 
       - name: Generate CI execution summary
         if: always()
